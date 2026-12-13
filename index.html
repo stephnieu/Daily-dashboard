@@ -192,7 +192,7 @@ const LS={get:k=>{try{return JSON.parse(localStorage.getItem('tvdash.'+k))}catch
 let tT;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),3500)};
 
 /* Encrypted link to the owner's sync script. Unlocked with the code in the start URL (#k=...). */
-const ENC=null;
+const ENC={"s":"hApkGkbQCCyvNk5nIlF0lA==","i":"ALykPYPy77aHcfpF","c":"wyZ+2YfwofNd4N9eEmwLffmIn49T1LZ8IFaOrhnDHujPmGO2dDof1rFqBS0Y8jEgtzFSWXByXhMkOFW1wXnzV8aV09YB7pj4BcbUYntFgAbhtDK0Z1F1Ws7B7+ztGrNe158jADW01TRd++WI2o7iEUOLSW+SoUqlUBH9kk4z9yjLHwIxlvL2AsgiwOt5ZsXZoEsCZ/1J4N8J1bT1b7Zxvm/UDmcQS/EFEukb8k60dw==","n":600000};
 
 /* Generic sample data, shown until setup is finished. */
 const DEMO={settings:{Name:'',City:'Toronto',Latitude:'43.6532',Longitude:'-79.3832','Office days':'Mon, Tue, Thu','A past payday':'2026-12-03','Hide money amounts':'no'},
