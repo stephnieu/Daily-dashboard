@@ -370,20 +370,22 @@ window.onYouTubeIframeAPIReady=()=>{P=new YT.Player('ytp',{host:'https://www.you
 function onState(e){
  const st=e.data;$('#ppI').innerHTML=st===1||st===3?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';
  if(st===1||st===3)$('#idle').hidden=true;
- if(st===1){let v={};try{v=P.getVideoData()||{}}catch(_){}$('#npT').textContent=v.title||'Playing';
+ if(st===1){try{if(P.isMuted()){P.unMute();P.setVolume(100);setTimeout(()=>{try{if(P.isMuted())toast('Playing muted — press OK on ⏯ twice to turn sound on')}catch(_){}},800)}}catch(_){}
+  let v={};try{v=P.getVideoData()||{}}catch(_){}$('#npT').textContent=v.title||'Playing';
   let nx='';try{const pl=P.getPlaylist()||[],ix=P.getPlaylistIndex();if(pl.length&&ix<pl.length-1)nx='Up next: '+(queueTitles[pl[ix+1]]||(pl.length-ix-1)+' more in the queue')}catch(_){}
   $('#npN').textContent=(v.author||'')+(v.author&&nx?' · ':'')+nx;
   document.querySelectorAll('.tile').forEach(t=>{const x=($('#tiles')._items||[])[+t.dataset.i];t.classList.toggle('playing',!!x&&!!x.id&&x.id===v.video_id)})}}
 function playItem(i){
  const items=$('#tiles')._items||[],x=items[i];if(!x||!(x.id||x.list))return;
  const go=()=>{try{
+  try{P.unMute();P.setVolume(100)}catch(_){}
   if(x.list&&!x.id)P.loadPlaylist({list:x.list,listType:'playlist',index:0});
   else{const vids=items.slice(i).filter(y=>y.id);queueTitles={};vids.forEach(y=>queueTitles[y.id]=y.title);P.loadPlaylist(vids.map(y=>y.id),0)}
   $('#idle').hidden=true;$('#npT').textContent=x.title;$('#npN').textContent='Loading…';
   setTimeout(()=>{try{const st=P.getPlayerState();if(st!==1&&st!==3)toast('Press OK on ⏯ to start')}catch(_){}},4000)}catch(e){toast('Player not ready yet')}};
  if(pReady)go();else{pendingPlay=go;toast('Starting the player…')}}
 function ctl(a){if(!pReady)return;try{
- if(a==='pp'){const st=P.getPlayerState();if(st===1||st===3)P.pauseVideo();else P.playVideo()}
+ if(a==='pp'){const st=P.getPlayerState();if(st===1||st===3)P.pauseVideo();else{P.unMute();P.setVolume(100);P.playVideo()}}
  else if(a==='next')P.nextVideo();else if(a==='prev'){if(P.getCurrentTime()>5)P.seekTo(0,true);else P.previousVideo()}
  else if(a==='fwd')P.seekTo(P.getCurrentTime()+10,true);else if(a==='back')P.seekTo(Math.max(0,P.getCurrentTime()-10),true)}catch(_){}}
 
