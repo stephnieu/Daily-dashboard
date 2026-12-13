@@ -18,7 +18,18 @@ body{margin:0;height:100vh;overflow:hidden;color:var(--ink);font:700 1.25rem/1.3
 background:radial-gradient(40rem 30rem at 0 0,#e9e1ff,transparent 70%),radial-gradient(45rem 30rem at 100% 100%,#ffe4d6,transparent 70%),radial-gradient(35rem 25rem at 70% 10%,#dff3ff,transparent 70%),var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .app{height:100vh;padding:2.2rem 2.8rem;display:grid;gap:var(--g);grid-template-rows:auto minmax(0,1fr) auto;transition:transform 2s,filter 3s}
-.night .app{filter:brightness(.74)}
+.night{--bg:#17132a;--card:#231c3a;--ink:#f3eeff;--mu:#a99fca;--ln:rgba(255,255,255,.06);--lav:#b7a6ff;--lavs:#3a2f66;--mint:#72dcab;--mints:#1d3b31;--sky:#8fc6ff;--skys:#1e3352;--peach:#ffa47e;--peachs:#4a2d22;--pink:#ff8db8;--pinks:#4a2239;--red:#ff8080;--reds:#4a2228}
+body.night{background:radial-gradient(40rem 30rem at 0 0,#2c2152,transparent 70%),radial-gradient(45rem 30rem at 100% 100%,#3a2433,transparent 70%),var(--bg)}
+.night .card{box-shadow:none}
+.night .hello,.night .wx,.night .fit{background:var(--card)}
+.night .now{border-color:rgba(255,255,255,.1)}
+.night .row,.night .dy,.night .bill,.night .pjr{background:rgba(255,255,255,.05)}
+.night .dy.td,.night .row.on{background:var(--s,var(--skys))}
+.night .bill.soon{background:#4a2228}
+.night .bar{background:rgba(255,255,255,.1)}
+.night .pay{background:linear-gradient(120deg,#1d3b31,#3b3420)}
+.night .tag,.night .fc{color:#17132a}
+.night .th{background-image:linear-gradient(135deg,#4a2228,#3a2f66)}
 .card{background:var(--card);border-radius:1.5rem;padding:1rem 1.25rem;box-shadow:0 .5rem 2rem rgba(66,44,120,.08);border:1px solid var(--ln);display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .hd{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem;flex:none}
 .hd h2{margin:0;font:600 1.35rem/1 var(--d);padding:.35rem .8rem;border-radius:99rem;background:var(--s);color:var(--c)}
@@ -131,7 +142,7 @@ background:radial-gradient(40rem 30rem at 0 0,#e9e1ff,transparent 70%),radial-gr
 .secs{display:flex;gap:.4rem}
 .secs i{font:600 .95rem/1 var(--d);font-style:normal;padding:.35rem .7rem;border-radius:99rem;color:var(--mu)}
 .secs i.on{background:var(--reds);color:var(--red)}
-.demo{position:fixed;left:50%;bottom:.6rem;transform:translateX(-50%);font:600 .95rem var(--d);background:var(--ink);color:#fff;padding:.4rem 1rem;border-radius:99rem;opacity:.85}
+.demo{position:fixed;left:50%;bottom:.6rem;transform:translateX(-50%);font:600 .95rem var(--d);background:#2a2238;color:#fff;padding:.4rem 1rem;border-radius:99rem;opacity:.85}
 </style>
 <section class="card yt">
  <div class="hd"><h2>Your YouTube</h2><div class="secs" id="secs"></div><span class="sp"></span><span class="hint">◀ ▶ choose · ▲ ▼ switch row · OK to watch</span></div>
@@ -204,7 +215,7 @@ async function load(){
 const set=k=>((D&&D.settings)||{})[k]||'';
 const officeDays=()=>{const s=set('Office days').toLowerCase();return [0,1,2,3,4,5,6].filter(i=>s.indexOf(DN[i].toLowerCase())>-1)};
 const dtype=d=>{const w=d.getDay();return officeDays().indexOf(w)>-1?'Office':w===6?'Saturday':w===0?'Sunday':'WFH'};
-const DTL={Office:'Office day',WFH:'Work from home',Saturday:'Saturday',Sunday:'Sunday'};
+const DTL={Office:'Office day',WFH:'Work from home',Saturday:'Weekend',Sunday:'Weekend'};
 function ptime(s){const m=String(s||'').trim().match(/^(\d{1,2})[:.h]?(\d{2})?(?::\d{2})?\s*(am|pm|a\.m\.|p\.m\.)?/i);if(!m)return null;let h=+m[1];const mi=+(m[2]||0),ap=(m[3]||'').toLowerCase()[0];if(ap==='p'&&h<12)h+=12;if(ap==='a'&&h===12)h=0;return h*60+mi}
 const num=v=>parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,''))||0;
 const hideAmt=()=>/^(y|yes|true|1)$/i.test(set('Hide money amounts'));
@@ -234,14 +245,14 @@ function rWx(){
  $('#wxDays').innerHTML=d.time.map((t,i)=>{const dt=pd(t),sn=d.snowfall_sum[i]||0;return'<div class="dy'+(t===today?' td':'')+'"><h3>'+(t===today?'Today':DN[dt.getDay()])+'</h3>'+icon(d.weather_code[i],1)+'<b>'+Math.round(d.temperature_2m_max[i])+'°</b><span>'+Math.round(d.temperature_2m_min[i])+'° · '+(sn>=.5?Math.round(sn)+' cm':(d.precipitation_probability_max[i]||0)+'%')+'</span></div>'}).join('')}
 
 /* ---------- Outfit ---------- */
-const HANGER='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#ffe6d8"/><path d="M28 18a4.5 4.5 0 1 1 4.5 4.5v3.5M32.5 26 12 42h41z" fill="none" stroke="#cf5a28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const HANGER='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" style="fill:var(--peachs)"/><path d="M28 18a4.5 4.5 0 1 1 4.5 4.5v3.5M32.5 26 12 42h41z" fill="none" style="stroke:var(--peach)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function suggest(ds){
  if(!WX)return null;const d=WX.j.daily,i=d.time.indexOf(ds);if(i<0)return null;
  const hi=d.temperature_2m_max[i],fl=d.apparent_temperature_min?d.apparent_temperature_min[i]:d.temperature_2m_min[i],pr=d.precipitation_probability_max[i]||0,sn=d.snowfall_sum[i]||0,wd=d.wind_speed_10m_max[i]||0;
  let p;
  if(fl<=-15)p=['parka','thermal layer','toque + mitts','insulated boots'];
  else if(fl<=-5)p=['winter coat','warm knit','scarf + gloves','winter boots'];
- else if(hi<=5)p=['puffer or wool coat','knit layer','ankle boots'];
+ else if(fl<=3||hi<=5)p=['puffer or wool coat','knit layer','ankle boots'];
  else if(hi<=14)p=['light jacket','long sleeves','boots or sneakers'];
  else if(hi<=22)p=['light layer','tee or blouse','sneakers'];
  else p=['breathable fabrics','sandals','sunglasses'];
@@ -317,7 +328,7 @@ function rYt(keep){
  $('#secs').innerHTML=have.map(s=>'<i class="'+(s[0]===sec?'on':'')+'">'+s[1]+'</i>').join('');
  const items=all.filter(x=>x.sec===sec).slice(0,16);
  const fi=keep?[...document.querySelectorAll('.tile')].indexOf(document.activeElement):-1;
- $('#tiles').innerHTML=items.map(x=>{const th=x.thumb||(x.id&&x.sec!=='Playlist'?'https://i.ytimg.com/vi/'+encodeURIComponent(x.id)+'/mqdefault.jpg':'');
+ $('#tiles').innerHTML=items.map(x=>{const th=x.thumb||(x.id&&x.sec!=='Playlist'?'https://i.ytimg.com/vi/'+encodeURIComponent(x.id)+'/hqdefault.jpg':'');
   return(x.id?'<a class="tile" href="'+esc(ytHref(x))+'"'+(AND?'':' target="_blank" rel="noopener"')+'>':'<div class="tile" tabindex="-1">')+'<div class="th"'+(th?' style="background-image:url(\''+th.replace(/['"()\\\s]/g,'')+'\')"':'')+'>'+(th?'':'YouTube')+'</div><b>'+esc(x.title)+'</b><span>'+esc(x.ch||'')+'</span>'+(x.id?'</a>':'</div>')}).join('')||'<p class="mu">Your subscriptions and playlists show here once setup is finished.</p>';
  if(fi>-1){const ts=document.querySelectorAll('a.tile');(ts[Math.min(fi,ts.length-1)]||ts[0])?.focus()}}
 
@@ -335,7 +346,7 @@ document.addEventListener('keydown',e=>{
 function rClock(){const t=new Date();$('#clk').innerHTML=(t.getHours()%12||12)+':'+p2(t.getMinutes())+'<small>'+(t.getHours()<12?'am':'pm')+'</small>';
  $('#date').textContent=DL[t.getDay()]+', '+ML[t.getMonth()]+' '+t.getDate();
  const h=t.getHours(),nm=set('Name');$('#greet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(nm?', '+nm:'');
- document.body.classList.toggle('night',h>=22||h<6)}
+ document.body.classList.toggle('night',h>=21||h<5)}
 function rStat(){const s=D&&D.synced?pd(D.synced):null;let x=!live?'':D._err?'Offline · showing last update':s?'Updated '+t12(s.getHours()*60+s.getMinutes()):'';
  if(D&&D.notes&&D.notes.length)x+=(x?' · ':'')+'Check sync: '+D.notes[0];$('#stat').textContent=x}
 function fitCards(){document.querySelectorAll('.mid .card').forEach(c=>{const ls=[...c.querySelectorAll('.list')].reverse();let g=80;
