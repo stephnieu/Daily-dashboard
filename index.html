@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily dashboard</title>
-<!-- Daily dashboard · v2 · 2026-12-12 · Starter content below is generic sample data. Personal data is entered on the device and saved there only (localStorage key stephDash.v1) — never commit it here. -->
+<!-- Daily dashboard · v3 · 2026-12-12 · Starter content below is generic sample data. Personal data is entered on the device and saved there only (localStorage key stephDash.v1) — never commit it here. -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -90,14 +90,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .mt b{font-size:.84rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mt span{display:block;font-size:.7rem;color:var(--mu);margin-top:.1rem}
 .mx{width:40px;flex:none;border:0;background:none;color:var(--mu);font-size:1.3rem}
+.ap{display:flex;align-items:center;padding:0 .6rem;font:700 .66rem var(--d);color:var(--pink);text-decoration:none;flex:none;white-space:nowrap}
+.apps{display:flex;gap:.45rem;margin-top:.55rem;flex:none}
+.apps a{flex:1;text-decoration:none}
+.apps .yt{background:#ff2a2a;color:#fff;border-color:transparent}
+.apps .sf{background:#1ed760;color:#0b1a10;border-color:transparent}
 .ma{display:flex;gap:.45rem;margin-top:.55rem;flex:none;flex-wrap:wrap}
 .ma input{flex:1 1 10rem;min-height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);color:var(--ink);padding:0 .95rem;font:500 16px var(--b)}
 </style>
 <section class="p md">
  <div class="ph"><h2>Watch + listen</h2><span class="sp"></span><div class="tb" id="mTabs"><button data-t="watch">Videos</button><button data-t="listen">Podcasts</button></div></div>
- <div class="pl" id="pl"><div class="em">Tap a video or podcast below to play it here</div></div>
+ <div class="pl" id="pl"><div class="em">Tap a video or podcast below, then press play in the player for sound</div></div>
  <div class="nowp" id="nowp"></div>
  <div class="mlst scr" id="mlst"></div>
+ <div class="apps"><a class="btn yt" id="appYT" href="https://www.youtube.com/">YouTube app ↗</a><a class="btn sf" id="appSP" href="https://open.spotify.com/">Spotify app ↗</a></div>
  <form class="ma" id="mAdd"><input id="mUrl" type="url" inputmode="url" placeholder="Paste a YouTube or Spotify link" aria-label="YouTube or Spotify link"><button class="btn hot">Add</button></form>
 </section>
 
@@ -447,24 +453,31 @@ function parseMedia(url){
  if(h==='open.spotify.com'){const m=u.pathname.match(/\/(episode|show|playlist|track|album)\/([A-Za-z0-9]+)/);if(m)return{t:'sp',type:m[1],id:m[2]}}
  return{t:'link'}}
 function embedSrc(p){
- if(p.t==='yt'&&p.id)return'https://www.youtube-nocookie.com/embed/'+p.id+'?autoplay=1&rel=0&playsinline=1'+(p.list?'&list='+p.list:'');
- if(p.t==='yt'&&p.list)return'https://www.youtube-nocookie.com/embed/videoseries?list='+p.list+'&autoplay=1&playsinline=1';
+ if(p.t==='yt'&&p.id)return'https://www.youtube.com/embed/'+p.id+'?rel=0&playsinline=1'+(p.list?'&list='+p.list:'');
+ if(p.t==='yt'&&p.list)return'https://www.youtube.com/embed/videoseries?list='+p.list+'&playsinline=1';
  if(p.t==='sp')return'https://open.spotify.com/embed/'+p.type+'/'+p.id+'?theme=0';
  return null}
+const AND=/Android/i.test(navigator.userAgent);
+const NEWTAB=AND?'':' target="_blank" rel="noopener"';
+function appUrl(p,url){if(!AND||!p)return url;
+ if(p.t==='yt')return'intent://www.youtube.com/'+(p.id?'watch?v='+p.id+(p.list?'&list='+p.list:''):'playlist?list='+p.list)+'#Intent;scheme=https;package=com.google.android.youtube;end';
+ if(p.t==='sp')return'intent://open.spotify.com/'+p.type+'/'+p.id+'#Intent;scheme=https;package=com.spotify.music;end';
+ return url}
 const fbTitle=(p,url)=>p.t==='yt'?'YouTube video':p.t==='sp'?'Spotify '+p.type:(()=>{try{return new URL(url).hostname}catch(e){return'Link'}})();
 function rMedia(){
  document.querySelectorAll('#mTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
  const items=S.media.map((m,i)=>({m,i})).filter(o=>(o.m.kind||'watch')===S.tab);
  $('#mlst').innerHTML=items.map(({m,i})=>{const p=parseMedia(m.url)||{t:'link'};const th=m.thumb||(p.t==='yt'&&p.id?'https://i.ytimg.com/vi/'+p.id+'/mqdefault.jpg':'');
-  return '<div class="mi'+(i===cur?' on':'')+'"><button class="mp" data-play="'+i+'"><span class="th"'+(th?' style="background-image:url(\''+cssUrl(th)+'\')"':'')+'>'+(th?'':p.t==='sp'?'SPOTIFY':'LINK')+'</span><span class="mt"><b>'+esc(m.title||'Untitled')+'</b><span>'+(p.t==='yt'?(p.list&&!p.id?'YouTube playlist':'YouTube'):p.t==='sp'?'Spotify · '+p.type:'Opens outside the dashboard')+'</span></span></button><button class="mx" data-mdel="'+i+'" aria-label="Remove '+esc(m.title)+'">×</button></div>'}).join('')
+  return '<div class="mi'+(i===cur?' on':'')+'"><button class="mp" data-play="'+i+'"><span class="th"'+(th?' style="background-image:url(\''+cssUrl(th)+'\')"':'')+'>'+(th?'':p.t==='sp'?'SPOTIFY':'LINK')+'</span><span class="mt"><b>'+esc(m.title||'Untitled')+'</b><span>'+(p.t==='yt'?(p.list&&!p.id?'YouTube playlist':'YouTube'):p.t==='sp'?'Spotify · '+p.type:'Opens outside the dashboard')+'</span></span></button><a class="ap" href="'+esc(appUrl(p,m.url))+'"'+NEWTAB+'>'+(p.t==='link'?'OPEN':'APP')+' ↗</a><button class="mx" data-mdel="'+i+'" aria-label="Remove '+esc(m.title)+'">×</button></div>'}).join('')
  ||'<p class="note">'+(S.tab==='watch'?'No videos yet.':'No podcasts yet.')+' Paste a YouTube or Spotify link below.</p>'}
 function play(i){
  const m=S.media[i];if(!m)return;const p=parseMedia(m.url)||{t:'link'},src=embedSrc(p);cur=i;
  const pl=$('#pl');pl.classList.toggle('spf',p.t==='sp');
  pl.innerHTML=src?'<iframe src="'+esc(src)+'" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="'+esc(m.title)+'"></iframe>':'<div class="em">This link can\'t play inside the dashboard — use Open below</div>';
- $('#nowp').innerHTML='<b>'+esc(m.title)+'</b><a href="'+esc(m.url)+'" target="_blank" rel="noopener">Open ↗</a><button class="lnk" id="pStop">Stop</button>';
+ if(src)toast('Press play in the player to start with sound');
+ $('#nowp').innerHTML='<b>'+esc(m.title)+'</b><a href="'+esc(appUrl(p,m.url))+'"'+NEWTAB+'>Open in app ↗</a><button class="lnk" id="pStop">Stop</button>';
  rMedia()}
-function stop(){cur=-1;$('#pl').className='pl';$('#pl').innerHTML='<div class="em">Tap a video or podcast below to play it here</div>';$('#nowp').innerHTML='';rMedia()}
+function stop(){cur=-1;$('#pl').className='pl';$('#pl').innerHTML='<div class="em">Tap a video or podcast below, then press play in the player for sound</div>';$('#nowp').innerHTML='';rMedia()}
 
 /* ---------- Money ---------- */
 function nextPay(t){const a=pd(S.payAnchor),k=Math.max(0,Math.ceil(diffD(a,t)/14));return addD(a,k*14)}
@@ -619,6 +632,7 @@ function tick(){const n=new Date();if(n.getMinutes()!==lastMin){lastMin=n.getMin
  if(n.getHours()===3&&n.getMinutes()===0&&performance.now()>12e4)location.reload()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderAll();if(!WX||Date.now()-WX.t>15*60e3)getWx()}});
 
+if(AND){$('#appYT').href='intent://www.youtube.com/#Intent;scheme=https;package=com.google.android.youtube;end';$('#appSP').href='intent://open.spotify.com/#Intent;scheme=https;package=com.spotify.music;end'}else{['#appYT','#appSP'].forEach(q=>{$(q).target='_blank';$(q).rel='noopener'})}
 prune();save();rWx();renderAll();rMedia();getWx();
 setInterval(tick,1000);setInterval(getWx,20*60*1000);
 }
